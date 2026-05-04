@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторна робота - Баранівський Петро Миколайович 301-ТН</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .time-display {
+            font-size: 1.2em;
+            font-family: monospace;
+            background: #eee;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Завдання 1. Поточний час</h2>
+        <button id="showTimeBtn">Отримати поточний час</button>
+        <div id="timeResult" class="time-display" style="margin-top: 10px;"></div>
+        <p><small>Результат також дублюється в консоль (F12).</small></p>
+    </div>
+
+    <div class="card">
+        <h2>Завдання 2. Гра "Вгадай число"</h2>
+        <p>Комп'ютер загадав число від 0 до 50. Спробуйте вгадати!</p>
+        <button id="startGameBtn">Почати гру</button>
+        <p><small>Кожна спроба логується в консоль. Підказки: "холодно", "тепло", "гаряче".</small></p>
+    </div>
+
+    <script>
+        // ==================== Завдання 1 ====================
+        // Функція, яка повертає та виводить у консолі поточний час у форматі:
+        // "09:15:56, середа, 06 травня 2025 року"
+        function getCurrentDateTime() {
+            const now = new Date();
+            
+            // Отримання годин, хвилин, секунд з ведучими нулями
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}:${seconds}`;
+            
+            // День тижня (локаль 'uk-UA')
+            const weekdays = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця', 'субота'];
+            const weekday = weekdays[now.getDay()];
+            
+            // День місяця
+            const day = now.getDate();
+            
+            // Місяць (у родовому відмінку для формату "травня")
+            const months = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня',
+                            'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+            const month = months[now.getMonth()];
+            
+            // Рік
+            const year = now.getFullYear();
+            
+            // Формуємо фінальний рядок
+            const formattedDateTime = `${timeString}, ${weekday}, ${day} ${month} ${year} року`;
+            
+            // Виводимо в консоль
+            console.log(formattedDateTime);
+            return formattedDateTime;
+        }
+        
+        // Функція для оновлення відображення часу на сторінці (додатково)
+        function displayCurrentTime() {
+            const timeStr = getCurrentDateTime();
+            const timeDiv = document.getElementById('timeResult');
+            if (timeDiv) {
+                timeDiv.textContent = timeStr;
+            }
+        }
+        
+        // Прив'язка до кнопки
+        document.getElementById('showTimeBtn').addEventListener('click', displayCurrentTime);
+        
+        // Викликаємо функцію при завантаженні сторінки для демонстрації (відповідно до завдання)
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('Завдання 1: виклик функції при завантаженні');
+            getCurrentDateTime();
+        });
+        
+        // ==================== Завдання 2 ====================
+        // Допоміжна функція для отримання поточної дати/часу у форматі ДД.ММ.РРРР ГГ:ХХ:СС
+        function getCurrentDateTimeForLog() {
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            return `${day}.${month}.${year} ${hours}:${minutes}:${seconds}`;
+        }
+        
+        // Функція, яка визначає ступінь відхилення: "холодно", "тепло", "гаряче"
+        // Різниця (absDiff) - абсолютне відхилення від загаданого числа
+        function getTemperatureFeedback(guess, secret) {
+            const diff = Math.abs(guess - secret);
+            if (diff <= 5) {
+                return "гаряче";
+            } else if (diff <= 15) {
+                return "тепло";
+            } else {
+                return "холодно";
+            }
+        }
+        
+        // Основна логіка гри
+        function playGame() {
+            // Генеруємо випадкове число від 0 до 50 включно
+            const secretNumber = Math.floor(Math.random() * 51);
+            let attempts = 0;
+            let guessed = false;
+            
+            alert("Гра 'Вгадай число'! Комп'ютер загадав число від 0 до 50. Почнемо!");
+            
+            while (!guessed) {
+                let userInput = prompt(`Спроба ${attempts + 1}. Введіть ваше число (0-50):`);
+                
+                // Перевірка на скасування або порожній рядок
+                if (userInput === null) {
+                    alert("Гру скасовано. Дякуємо за участь!");
+                    return;
+                }
+                
+                userInput = userInput.trim();
+                if (userInput === "") {
+                    alert("Будь ласка, введіть число!");
+                    continue;
+                }
+                
+                const guess = Number(userInput);
+                if (isNaN(guess) || !Number.isInteger(guess) || guess < 0 || guess > 50) {
+                    alert("Некоректне введення. Введіть ціле число в діапазоні від 0 до 50.");
+                    continue;
+                }
+                
+                attempts++;
+                const currentDateTime = getCurrentDateTimeForLog();
+                
+                if (guess === secretNumber) {
+                    // Вгадано!
+                    console.log(`${currentDateTime} Спроба ${attempts}: число ${guess} – ВІРНО!`);
+                    alert(`🎉 За ${attempts} спроб ви вгадали число ${secretNumber}! 🎉`);
+                    guessed = true;
+                } else {
+                    // Не вгадано – виводимо підказку та лог
+                    const feedback = getTemperatureFeedback(guess, secretNumber);
+                    console.log(`${currentDateTime} Спроба ${attempts}: число ${guess} – не вірно (${feedback})`);
+                    alert(`❌ Не вгадали! Ваше число ${guess}. Відхилення: ${feedback}. Спробуйте ще раз.`);
+                }
+            }
+            
+            // Після завершення гри питаємо, чи грати знову
+            const playAgain = confirm("Бажаєте зіграти ще раз?");
+            if (playAgain) {
+                playGame();   // Рекурсивний запуск нової гри
+            } else {
+                alert("Дякуємо за гру! До побачення!");
+            }
+        }
+        
+        // Кнопка старту гри
+        document.getElementById('startGameBtn').addEventListener('click', () => {
+            playGame();
+        });
+        
+        // Додаткове повідомлення в консолі про готовність гри
+        console.log("Гра 'Вгадай число' готова. Натисніть кнопку 'Почати гру'.");
+    </script>
+</body>
+</html>
